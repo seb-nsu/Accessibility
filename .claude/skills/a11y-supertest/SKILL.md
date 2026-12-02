@@ -31,7 +31,7 @@ Trage Seiten und Zustände in `a11y.config.ts` ein (`setup` für Zustände).
 
 **Live**
 
-- Wenn die Shell Netzwerk hat: `BASE_URL=<url> npm run supertest` → `reports/bericht.md`.
+- Wenn die Shell Netzwerk hat: `BASE_URL=<url> npm run supertest` (oder `./supertest.sh <url>`) → `reports/bericht.md`, dazu `reports/bericht.html` zum Lesen im Browser.
 - Viele Seiten: `BASE_URL=<url> npm run sitemap` wählt je Seitenvorlage eine Seite → `A11Y_PAGES_FILE=reports/seiten.json`.
 - Bestehende Website mit vielen Altfehlern: nach dem ersten Lauf `npm run baseline -- --ticket <ID>` vorschlagen, damit nur neue Fehler blockieren. Nie ungefragt Befunde in die Baseline schreiben.
 - Sonst: Axe-Accessibility-Plugin (falls aktiviert) bzw. Claude in Chrome. Im Browser dieselben Prüfungen wie in `tests/helpers/inpage.ts` per JavaScript ausführen (Tab-Durchlauf, Überbreite bei 320 px, Textabstand, Einfügen ins Passwortfeld).
@@ -59,7 +59,7 @@ Ehrlich bleiben: Echte Screenreader-Ausgabe (NVDA, JAWS, VoiceOver) kann Claude 
 
 ## Phase 5 – Bericht
 
-Format aus `docs/bericht-vorlage.md`. Pro Seite: Konform / Teilweise konform / Nicht konform + *Kriterien bestanden / geprüft*. Kein Prozent-Score. Als Claude-Dokument veröffentlichen, wenn der Bericht geteilt werden soll; sonst `reports/bericht.md`.
+Format aus `docs/bericht-vorlage.md`. Pro Seite: Konform / Teilweise konform / Nicht konform + *Kriterien bestanden / geprüft*. Kein Prozent-Score. Als Claude-Dokument veröffentlichen, wenn der Bericht geteilt werden soll; sonst `reports/bericht.md` bzw. für Fachfremde `reports/bericht.html`.
 
 ## Phase 6 – Beheben und Re-Test
 

@@ -1,6 +1,6 @@
 # Berichtsvorlage
 
-`npm run report` erzeugt `reports/bericht.md` automatisch in diesem Format. Für manuelle Befunde (Phase 4) dieselbe Vorlage verwenden.
+`npm run report` erzeugt `reports/bericht.md` automatisch in diesem Format, dazu `reports/bericht.html` mit demselben Inhalt als Webseite. Für manuelle Befunde (Phase 4) dieselbe Vorlage verwenden.
 
 ## Schweregrade
 
