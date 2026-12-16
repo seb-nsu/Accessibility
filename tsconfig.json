@@ -10,5 +10,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["a11y.config.ts", "playwright.config.ts", "tests/**/*.ts", "scripts/**/*.ts"]
+  "include": ["a11y.config.ts", "playwright.config.ts", "tests/**/*.ts", "scripts/**/*.ts", "beispiele/**/*.ts"]
 }

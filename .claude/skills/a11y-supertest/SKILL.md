@@ -14,6 +14,8 @@ Grundlagen in diesem Repository:
 - `docs/bericht-vorlage.md` – Schweregrade und Befund-Vorlage
 - `tests/supertest.spec.ts` + `tests/pruefungen/` + `npm run supertest` – automatische Prüfungen (axe desktop/mobil, Tastatur, Hover, Eingabe, Formulare, Layout, Kontrast-/Dunkelmodus, Snapshots)
 - `a11y-baseline.json` – bekannte Altbefunde mit Ticket und Ablaufdatum
+- `a11y-bewertung.json` – Urteile zu Kandidaten (echter Befund oder kein Problem), Grundlage der Storys
+- `scripts/stories.ts` + `docs/story-konzept.md` – Befunde als Epics und Storys mit Akzeptanzkriterien (nur Dateien)
 
 ## Phase 1 – Umfang klären
 
@@ -24,6 +26,10 @@ Frage nur, was fehlt:
 3. **Zustände:** Menü offen, Modal, Fehlermeldung, Cookie-Banner.
 4. **Tiefe:** Schnelltest (★-Kriterien) oder Volltest (ganzer Katalog).
 5. **Formulare absenden erlaubt?** Nur auf Staging (`A11Y_FORMS_SUBMIT=1`).
+6. **Login nötig?** Dann ein Anmeldeskript nach `beispiele/login-demo.ts` (`A11Y_LOGIN_SKRIPT`, Zugangsdaten nur über Umgebungsvariablen) oder einen gespeicherten Zustand (`A11Y_STORAGE_STATE`).
+7. **Quellcode vorhanden?** Dann `A11Y_QUELLCODE=<ordner>`, damit Befunde einen Fundort (Datei:Zeile) bekommen.
+
+Cookie-Banner schließt der Test selbst (`A11Y_COOKIES=ablehnen`, Standard). Den Banner selbst prüft ein zweiter Lauf mit `A11Y_COOKIES=aus`.
 
 Trage Seiten und Zustände in `a11y.config.ts` ein (`setup` für Zustände).
 
@@ -51,7 +57,8 @@ Doppelte Befunde zusammenführen (gleiches Kriterium + Element). Jeden Live-Befu
 
 Nicht alles erneut prüfen. Bearbeite:
 
-1. Abschnitt **„Zur manuellen Prüfung (Kandidaten)“** im Bericht: je Kandidat entscheiden – echter Befund (mit Schweregrad) oder kein Problem (kurz begründen).
+1. Abschnitt **„Zur manuellen Prüfung (Kandidaten)“** im Bericht: je Kandidat entscheiden – echter Befund (mit Schweregrad) oder kein Problem (kurz begründen). Urteile in `a11y-bewertung.json` eintragen, nur nach Bestätigung durch den Menschen:
+   `{ "kriterium": "2.4.1", "seite": "Startseite", "element": "…", "urteil": "befund" | "kein-problem", "schweregrad": "Mittel", "grund": "…" }`
 2. Abschnitt **„Bleibt manuell“**: im Browser prüfen, soweit möglich.
 3. **KI-Vorprüfung** von Inhalten: Alt-Texte (beschreibt er den Zweck? Dateiname? leer bei Infobild?), Linktexte („hier“, „mehr“), Überschriften-Gliederung, Fehlermeldungen (sagt sie, was zu tun ist?). Ergebnisse als Kandidaten markieren – ein Mensch bestätigt.
 
@@ -61,9 +68,15 @@ Ehrlich bleiben: Echte Screenreader-Ausgabe (NVDA, JAWS, VoiceOver) kann Claude 
 
 Format aus `docs/bericht-vorlage.md`. Pro Seite: Konform / Teilweise konform / Nicht konform + *Kriterien bestanden / geprüft*. Kein Prozent-Score. Als Claude-Dokument veröffentlichen, wenn der Bericht geteilt werden soll; sonst `reports/bericht.md` bzw. für Fachfremde `reports/bericht.html`.
 
+Zusätzlich auf Wunsch: `npm run erklaerung` schreibt einen Entwurf der Erklärung zur Barrierefreiheit (`reports/erklaerung.md`, Platzhalter in [Klammern], rechtlich prüfen lassen).
+
+## Phase 5b – Storys
+
+`npm run stories` (läuft in `npm run supertest` mit) teilt die Befunde in Epics und Storys: eine Story je Ursache, mit Nutzensatz, messbaren Akzeptanzkriterien und Supertest-Nachweis. Ergebnis nur als Datei: `reports/stories.json` (Backlog-Check-Format), `stories.csv` (Import in Jira, Azure DevOps, Excel), `stories.md`/`.html`. Für fremde Seiten `npm run stories -- --katalog` (Maßnahmenkatalog ohne Schätzung). Optional prüfen: `backlog-check reports/stories.json --config backlog-check.json --suggest`. Storys nie selbst in einen Tracker schreiben.
+
 ## Phase 6 – Beheben und Re-Test
 
-Für jeden Befund einen konkreten Code-Vorschlag. Nach dem Fix nur die betroffenen Kriterien erneut prüfen und *Re-Test* auf „bestanden (Datum)“ setzen.
+Für jeden Befund einen konkreten Code-Vorschlag. Nach dem Fix `npm run retest -- <Story-ID>`: prüft nur die Seiten und Prüfungen der Story und setzt den Re-Test in `reports/stories.json` auf bestanden (Datum) oder nennt die offenen Befunde.
 
 ## Phase 7 – CI
 

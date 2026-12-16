@@ -68,6 +68,15 @@ flowchart TD
 4. **Nächtlich:** Volltest, mit `A11Y_SITEMAP=true` je Seitenvorlage eine Seite aus der Sitemap; Bericht als Artefakt und in der Job-Zusammenfassung.
 5. **Pro Release:** KI-Vorprüfung geänderter Inhalte (Alt-Texte, Linktexte, Fehlermeldungen) mit dem Skill `a11y-supertest`; ein Mensch bestätigt.
 
+### Erweiterungen (16.12.2026)
+
+- **Storys:** `npm run stories` teilt die Befunde in Epics und Storys mit Akzeptanzkriterien, nur als Dateien im Backlog-Check-Format ([story-konzept.md](story-konzept.md)); `npm run retest -- <ID>` prüft eine Story nach dem Fix.
+- **Fremde Seiten:** Cookie-Banner werden automatisch geschlossen; Anmeldung über Login-Skript oder gespeicherten Zustand.
+- **Kombiniert:** Mit `A11Y_QUELLCODE` bekommt jeder Live-Befund einen Fundort im Code; SARIF zeigt auf die Datei.
+- **Abdeckung:** 1.4.4 Zoom 200 %, 2.4.4 Linktexte, PDF-Grundprüfung (EN 301 549 Kap. 10); 2.5.3 und 2.5.8 deckt axe ab, jetzt mit Fall in `kaputt.html`.
+- **Bericht:** Verlauf über Läufe, Entwurf der Erklärung zur Barrierefreiheit (`npm run erklaerung`).
+- **Vorlagen:** Komponententests mit Storybook und axe ([templates/komponenten](../templates/komponenten/)); Firefox und WebKit optional.
+
 ### Optimierungen (26.11.2026)
 
 - **Korrektheit:** modale Dialoge sind keine Tastaturfalle mehr; Fokus mit Kontrast-Schwelle; Selbsttest in der CI; Lock-Datei und Dependabot.

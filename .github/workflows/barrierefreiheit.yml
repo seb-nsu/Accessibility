@@ -3,6 +3,8 @@
 # Repository-Variablen (Settings → Secrets and variables → Actions → Variables):
 #   A11Y_BASE_URL  zu prüfende Website. Leer = mitgelieferte Demo-Seiten.
 #   A11Y_SITEMAP   "true" = nächtlicher Lauf liest die Seiten aus der Sitemap (je Vorlage eine).
+#   A11Y_COOKIES   Cookie-Banner: ablehnen (Standard), akzeptieren oder aus.
+# Login: Secrets A11Y_BENUTZER/A11Y_KENNWORT und Variable A11Y_LOGIN_SKRIPT (z. B. beispiele/login-demo.ts als Vorlage).
 name: Barrierefreiheit
 
 on:
@@ -45,6 +47,11 @@ jobs:
       BASE_URL: ${{ inputs.base_url || vars.A11Y_BASE_URL }}
       A11Y_FORMS_SUBMIT: ${{ inputs.formulare_absenden && '1' || '0' }}
       SITEMAP: ${{ (github.event_name == 'schedule' && vars.A11Y_SITEMAP == 'true') || inputs.sitemap }}
+      A11Y_COOKIES: ${{ vars.A11Y_COOKIES || 'ablehnen' }}
+      A11Y_LOGIN_SKRIPT: ${{ vars.A11Y_LOGIN_SKRIPT }}
+      A11Y_BENUTZER: ${{ secrets.A11Y_BENUTZER }}
+      A11Y_KENNWORT: ${{ secrets.A11Y_KENNWORT }}
+      A11Y_VERLAUF: verlauf-speicher/verlauf.json
     steps:
       - uses: actions/checkout@v7
 
@@ -83,16 +90,53 @@ jobs:
           node scripts/sitemap.ts
           echo "A11Y_PAGES_FILE=reports/seiten.json" >> "$GITHUB_ENV"
           # Sitemap-Seiten haben keine eingecheckten Snapshots
-          echo "A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung" >> "$GITHUB_ENV"
+          echo "A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente" >> "$GITHUB_ENV"
 
       - name: Supertest ausführen
         run: npx playwright test
 
-      - name: Bericht erzeugen
+      - name: Verlauf früherer Läufe holen
+        if: always()
+        uses: actions/cache/restore@v6
+        with:
+          path: verlauf-speicher
+          key: a11y-verlauf-keiner
+          restore-keys: a11y-verlauf-${{ github.ref_name }}-
+
+      - name: Bericht, Storys und Erklärung erzeugen
         if: always()
         run: |
           node scripts/report.ts || true
+          node scripts/stories.ts || true
+          node scripts/erklaerung.ts || true
           if [ -f reports/bericht.md ]; then cat reports/bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Verlauf sichern
+        if: always() && github.event_name != 'pull_request' && hashFiles('verlauf-speicher/verlauf.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: verlauf-speicher
+          key: a11y-verlauf-${{ github.ref_name }}-${{ github.run_id }}
+
+      # ---------- Storys prüfen (Backlog-Check, nur Bericht, blockiert nicht) ----------
+      - name: Storys mit Backlog-Check prüfen
+        if: always() && hashFiles('reports/stories.json') != ''
+        continue-on-error: true
+        # v0.2.0 (Commit vom 02.12.2026); auf den Tag umstellen, sobald er im Repository existiert
+        uses: seb-nsu/Backlog-Check@8693807cf23754e31247b3393786847400d3d335
+        with:
+          file: reports/stories.json
+          config: backlog-check.json
+          format: markdown
+          output: reports/backlog-check.md
+          fail-on: none
+          args: --suggest
+
+      - name: Umsetzungsplan in die Zusammenfassung
+        if: always() && hashFiles('reports/stories.md') != ''
+        run: |
+          { echo; head -n 40 reports/stories.md; echo; echo "Vollständig: Artefakt barrierefreiheit-${{ github.run_number }} → reports/stories.html"; } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f reports/backlog-check.md ]; then { echo; echo "## Backlog-Check der Storys"; cat reports/backlog-check.md; } >> "$GITHUB_STEP_SUMMARY"; fi
 
       # ---------- Vergleich mit main ----------
       - name: Stand von main sichern
@@ -158,7 +202,7 @@ jobs:
     env:
       BASE_URL: ''
       A11Y_PAGES: /kaputt.html,/
-      A11Y_PRUEFUNGEN: axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung
+      A11Y_PRUEFUNGEN: axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -187,4 +231,5 @@ jobs:
         shell: bash # mit pipefail: ein fehlgeschlagener Selbsttest bricht trotz tee ab
         run: |
           node scripts/report.ts
+          node scripts/stories.ts
           node scripts/selbsttest-pruefen.ts | tee -a "$GITHUB_STEP_SUMMARY"

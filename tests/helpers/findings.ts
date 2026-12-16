@@ -22,6 +22,8 @@ export interface Befund {
   problem: string;
   behebung?: string;
   hilfe?: string;
+  /** EN-301-549-Klausel, wenn sie nicht aus dem WCAG-Kriterium folgt (z. B. Kap. 10 für PDF) */
+  en?: string;
   /** gesetzt, wenn der Befund in der Baseline steht */
   baseline?: { ticket: string; bis: string; abgelaufen: boolean; grund?: string };
 }
@@ -53,7 +55,7 @@ export interface BaselineEintrag {
   grund?: string;
 }
 
-const RAW_DIR = path.join(process.cwd(), 'reports', 'raw');
+const RAW_DIR = path.resolve(config.reportsDir, 'raw');
 
 export const slug = (s: string) =>
   s

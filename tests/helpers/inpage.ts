@@ -337,6 +337,52 @@ export function installA11yHelpers() {
       .map((e) => ({ id: idVon(e), selektor: selektor(e), name: name(e) }));
   };
 
+  // ---------- 2.4.4 Linkzweck ----------
+  const NICHTSSAGEND = /^(hier|hier klicken|klicken sie hier|mehr|mehr erfahren|mehr lesen|weiter|weiterlesen|link|details|info|click here|here|more|read more|learn more)[\s.…›»>]*$/i;
+  const zugaenglicherName = (el: Element): string => {
+    const h = el as HTMLElement;
+    const n =
+      el.getAttribute('aria-label') ||
+      (el.getAttribute('aria-labelledby') || '')
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent || '')
+        .join(' ') ||
+      h.innerText ||
+      Array.from(el.querySelectorAll('img[alt]')).map((i) => i.getAttribute('alt')).join(' ') ||
+      el.getAttribute('title') ||
+      '';
+    return n.replace(/\s+/g, ' ').trim();
+  };
+  const linkTexte = () => {
+    const links = Array.from(document.querySelectorAll('a[href]')).filter((e) => sichtbar(e));
+    const nichtssagend = links
+      .map((e) => ({ e, n: zugaenglicherName(e) }))
+      .filter(({ n }) => NICHTSSAGEND.test(n))
+      .map(({ e, n }) => ({ selektor: selektor(e), name: n, href: e.getAttribute('href') || '' }));
+    // gleicher Name, verschiedene Ziele
+    const proName = new Map<string, Set<string>>();
+    const beispiel = new Map<string, Element>();
+    for (const e of links) {
+      const n = zugaenglicherName(e).toLowerCase();
+      if (!n || NICHTSSAGEND.test(n)) continue;
+      const ziel = (e as HTMLAnchorElement).href.replace(/#.*$/, '');
+      if (!proName.has(n)) proName.set(n, new Set());
+      proName.get(n)!.add(ziel);
+      if (!beispiel.has(n)) beispiel.set(n, e);
+    }
+    const mehrdeutig = [...proName]
+      .filter(([, ziele]) => ziele.size > 1)
+      .map(([n, ziele]) => ({ selektor: selektor(beispiel.get(n)!), name: n, ziele: ziele.size }));
+    return { nichtssagend: nichtssagend.slice(0, 15), mehrdeutig: mehrdeutig.slice(0, 10) };
+  };
+  // ---------- Verlinkte PDF-Dateien ----------
+  const pdfLinks = () =>
+    Array.from(new Set(
+      Array.from(document.querySelectorAll('a[href]'))
+        .map((a) => (a as HTMLAnchorElement).href)
+        .filter((h) => /^https?:/i.test(h) && /\.pdf(?:$|[?#])/i.test(h)),
+    ));
+
   // ---------- 3.2.6 Konsistente Hilfe ----------
   const hilfeSignatur = () => {
     const muster = /hilfe|kontakt|support|faq|help|contact|chat/i;
@@ -367,6 +413,8 @@ export function installA11yHelpers() {
     hoverZiele,
     hilfeSignatur,
     liveTexte,
+    linkTexte,
+    pdfLinks,
     hintergrundIstDunkel: () => {
       const c = hintergrund(document.body);
       return c ? luminanz(c) < 0.2 : false;

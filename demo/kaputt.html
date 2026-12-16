@@ -24,6 +24,10 @@
     .lang { height: 1400px; }
     .rahmenlos { border: 1px solid #e6e6e6; background: #fff; }
     /* Tooltip nur per JS-mouseenter, ohne Esc, verschwindet beim Verlassen des Auslösers */
+    /* zwei winzige Ziele direkt nebeneinander (2.5.8) */
+    .mini { display: inline-block; width: 14px; height: 14px; font-size: 10px; line-height: 14px; text-align: center; background: #ddd; color: #111; }
+    /* passt bei voller Breite in eine Zeile, bei 200 % Zoom nicht mehr (1.4.4) */
+    .zoomkasten { width: 50vw; height: 1.4em; overflow: hidden; }
     .tipp { display: none; position: absolute; background: #333; color: #fff; padding: 0.25rem; margin-top: 2.2rem; }
     @media (prefers-color-scheme: dark) {
       body { background: #222; color: #444; }
@@ -48,6 +52,11 @@
       <option>Deutsch</option>
       <option>English</option>
     </select>
+    <p><a href="#zurueck" class="mini">‹</a><a href="#vor" class="mini">›</a></p>
+    <p>Die Preisliste finden Sie <a href="/unterseite.html">hier</a>.</p>
+    <p><button aria-label="Formular abschicken">Senden</button></p>
+    <div class="zoomkasten">Passt in eine Zeile, aber nicht bei 200 % Zoom.</div>
+    <p><a href="/ungetaggt.pdf">Preisliste als PDF</a></p>
     <div class="lang"></div>
     <p><a href="#unten-1">Link unter dem Banner 1</a></p>
     <p><a href="#unten-2">Link unter dem Banner 2</a></p>

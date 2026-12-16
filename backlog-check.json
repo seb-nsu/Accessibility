@@ -1,0 +1,35 @@
+{
+  "language": "de",
+  "max_estimate": 8,
+  "custom_rules": [
+    {
+      "id": "A11Y-01",
+      "pattern": "A11Y_PRUEFUNGEN=|a11y-bewertung\\.json|NVDA|VoiceOver|PAC|veraPDF",
+      "mode": "require",
+      "fields": ["acceptance_criteria"],
+      "kinds": ["story"],
+      "severity": "warning",
+      "title": { "de": "Nachweis fehlt" },
+      "message": { "de": "Kein Akzeptanzkriterium nennt, wie die Behebung nachgewiesen wird (Supertest-Lauf, Screenreader oder Bewertung)." },
+      "suggestion": { "de": "Kriterium ergänzen: „Der Supertest mit A11Y_PRUEFUNGEN=… meldet 0 Befunde zu WCAG …“." }
+    },
+    {
+      "id": "A11Y-02",
+      "pattern": "\\b\\d\\.\\d\\.\\d{1,2}\\b",
+      "fields": ["title"],
+      "kinds": ["story"],
+      "severity": "info",
+      "title": { "de": "WCAG-Nummer im Titel" },
+      "message": { "de": "Der Titel nennt „{text}“. Titel beschreiben das Ergebnis für Nutzer:innen; Kriterien stehen in der Beschreibung." }
+    },
+    {
+      "id": "A11Y-03",
+      "pattern": "^(Kriterium „|Barriere beheben:)",
+      "fields": ["title"],
+      "kinds": ["story"],
+      "severity": "info",
+      "title": { "de": "Allgemeiner Titel" },
+      "message": { "de": "Für diese Ursache gibt es noch keine Vorlage in scripts/stories.ts; Titel und Nutzensatz von Hand schärfen." }
+    }
+  ]
+}

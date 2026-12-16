@@ -15,6 +15,9 @@ type Neu = { id: string; selektor: string; text: string; x: number; y: number };
 export async function hover({ page }: Kontext): Promise<PruefErgebnis> {
   const url = page.url();
   const befunde: Befund[] = [];
+  // Der Bildvergleich der Tastaturprüfung öffnet eine Hilfsseite im selben Kontext; liegt sie vorn,
+  // kommen Mausereignisse (mouseenter) auf der geprüften Seite nicht an.
+  await page.bringToFront();
   const ziele: { id: string; selektor: string; name: string }[] = await page.evaluate(
     (max) => (window as any).__a11y.hoverZiele(max),
     config.maxHover,

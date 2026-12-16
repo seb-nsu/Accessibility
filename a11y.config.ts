@@ -11,6 +11,13 @@ import type { Page } from '@playwright/test';
  * A11Y_PRUEFUNGEN     Auswahl der Prüfungen, z. B. "axe,tastatur" (Standard: alle).
  * A11Y_FORMS_SUBMIT=1 Formulare leer absenden (nur Test-/Staging-Systeme!).
  * A11Y_SELECTS=0      <select>-Felder bei der 3.2.2-Prüfung nicht verändern.
+ * A11Y_NUR_SEITEN     kommagetrennte Seitennamen: nur diese Einträge der Seitenliste prüfen (Re-Test).
+ * A11Y_COOKIES        Cookie-Banner: "ablehnen" (Standard), "akzeptieren" oder "aus" (Banner bleibt stehen).
+ * A11Y_LOGIN_SKRIPT   Modul mit `export default async (page) => {…}`, meldet sich vor dem Lauf an.
+ * A11Y_STORAGE_STATE  vorhandener Anmeldezustand (z. B. aus `npx playwright codegen --save-storage`).
+ * A11Y_QUELLCODE      Ordner mit dem Quellcode der Seite; Befunde bekommen dann einen Fundort (Datei:Zeile).
+ * A11Y_BROWSER        zusätzliche Browser, z. B. "firefox,webkit" (vorher `npx playwright install …`).
+ * A11Y_REPORTS        Ausgabeordner (Standard: reports).
  */
 
 export interface Seite {
@@ -35,6 +42,8 @@ export const ALLE_PRUEFUNGEN = [
   'eingabe', //    3.2.2 Kontextwechsel bei Eingabe
   'layout', //     1.4.10, 1.4.12
   'darstellung', // Kontrastmodus (forced colors) und Dunkelmodus
+  'namen', //      2.4.4 Linkzweck (nichtssagende und mehrdeutige Linktexte)
+  'dokumente', //  verlinkte PDF-Dateien: Tags, Sprache, Titel (EN 301 549 Kap. 10)
 ] as const;
 export type Pruefung = (typeof ALLE_PRUEFUNGEN)[number];
 
@@ -73,7 +82,21 @@ export const config = {
   axeTags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
   /** Baseline bekannter Altbefunde */
   baselineDatei: 'a11y-baseline.json',
+  /** Ausgabeordner für Bericht, Rohbefunde und Storys */
+  reportsDir: (process.env.A11Y_REPORTS ?? '').trim() || 'reports',
+  /** Cookie-Banner vor jeder Prüfung schließen: ablehnen, akzeptieren oder aus */
+  cookies: (['ablehnen', 'akzeptieren', 'aus'].includes(process.env.A11Y_COOKIES ?? '')
+    ? process.env.A11Y_COOKIES
+    : 'ablehnen') as 'ablehnen' | 'akzeptieren' | 'aus',
+  /** Anmeldung: Skript, das vor dem Lauf einmal ausgeführt wird, bzw. fertiger Anmeldezustand */
+  loginSkript: (process.env.A11Y_LOGIN_SKRIPT ?? '').trim(),
+  storageState: (process.env.A11Y_STORAGE_STATE ?? '').trim(),
+  /** Höchstzahl PDF-Dateien je Seite für die Prüfung `dokumente` */
+  maxDokumente: 5,
 };
+
+/** Datei, in der das Login-Skript den Anmeldezustand ablegt */
+export const LOGIN_ZUSTAND = '.auth/zustand.json';
 
 const oeffne = (name: RegExp) => async (page: Page) => {
   const knopf = page.getByRole('button', { name }).first();
@@ -103,4 +126,11 @@ function ausUmgebung(): Seite[] | undefined {
     .map((p) => ({ name: p, path: p }));
 }
 
-export const seiten: Seite[] = ausUmgebung() ?? standardSeiten;
+const nurSeiten = (process.env.A11Y_NUR_SEITEN ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+export const seiten: Seite[] = (ausUmgebung() ?? standardSeiten).filter(
+  (s) => !nurSeiten.length || nurSeiten.includes(s.name),
+);
