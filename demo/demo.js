@@ -38,3 +38,22 @@ form?.addEventListener('submit', (e) => {
     : 'Danke, Ihre Nachricht wurde gesendet.';
   if (fehler) form.querySelector('[aria-invalid="true"]').focus();
 });
+
+// Cookie-Hinweis wie auf echten Seiten: der Supertest schließt ihn vor dem Prüfen (A11Y_COOKIES).
+// Bleibt er stehen, verdeckt er Fokus und Inhalt am unteren Rand.
+if (!localStorage.getItem('demo-einwilligung')) {
+  const hinweis = document.createElement('section');
+  hinweis.className = 'einwilligung';
+  hinweis.setAttribute('aria-label', 'Cookie-Hinweis');
+  hinweis.innerHTML =
+    '<p>Wir verwenden Cookies für Statistiken. Sie können zustimmen oder ablehnen.</p>' +
+    '<button type="button" data-wahl="nein">Alle ablehnen</button> ' +
+    '<button type="button" data-wahl="ja">Alle akzeptieren</button>';
+  hinweis.addEventListener('click', (e) => {
+    const wahl = e.target.closest('button')?.dataset.wahl;
+    if (!wahl) return;
+    localStorage.setItem('demo-einwilligung', wahl);
+    hinweis.remove();
+  });
+  document.body.append(hinweis);
+}

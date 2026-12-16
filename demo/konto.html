@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Mein Konto – Demo</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script>if (!localStorage.getItem('demo-angemeldet')) location.replace('/anmelden.html');</script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header>
+    <a href="/">Startseite</a>
+    <button type="button" aria-expanded="false" aria-controls="menue" id="menueknopf">Menü</button>
+    <nav aria-label="Hauptnavigation">
+      <ul id="menue" hidden>
+        <li><a href="/#leistungen">Leistungen</a></li>
+        <li><a href="/unterseite.html">Unterseite</a></li>
+        <li><a href="/#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="inhalt" tabindex="-1">
+    <h1>Mein Konto</h1>
+    <p>Nur nach der Anmeldung sichtbar. Beispiel für A11Y_LOGIN_SKRIPT.</p>
+  </main>
+
+  <footer>
+    <p>© Beispiel GmbH · <a href="mailto:hilfe@beispiel.de">Hilfe per E-Mail</a></p>
+  </footer>
+  <script src="/demo.js"></script>
+</body>
+</html>

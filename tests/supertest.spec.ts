@@ -7,6 +7,7 @@
  * übrigen nicht ab.
  *
  * Projekt "desktop": alle Prüfungen. Projekt "mobil": axe (u. a. Zielgröße 2.5.8, Touch).
+ * Projekte "firefox"/"webkit" (A11Y_BROWSER): axe, Tastatur, Layout, Namen.
  * Auswahl: A11Y_PRUEFUNGEN=axe,tastatur …
  */
 import { test, expect } from '@playwright/test';
@@ -22,15 +23,23 @@ import { hover } from './pruefungen/hover';
 import { kontrast } from './pruefungen/kontrast';
 import { layout } from './pruefungen/layout';
 import { tastatur } from './pruefungen/tastatur';
+import { namen } from './pruefungen/namen';
+import { dokumente } from './pruefungen/dokumente';
 import type { Kontext, PruefErgebnis } from './pruefungen/typen';
 
-const MOBIL = new Set<Pruefung>(['axe']);
+/** Prüfungen je Projekt; desktop: alle */
+const NUR: Record<string, Set<Pruefung>> = {
+  mobil: new Set<Pruefung>(['axe']),
+  firefox: new Set<Pruefung>(['axe', 'tastatur', 'layout', 'namen']),
+  webkit: new Set<Pruefung>(['axe', 'tastatur', 'layout', 'namen']),
+};
 
 for (const seite of seiten) {
   test(`Supertest: ${seite.name}`, async ({ page, context }, testInfo) => {
     test.setTimeout(300_000);
-    const mobil = testInfo.project.name === 'mobil';
-    const aktiv = (p: Pruefung) => config.pruefungen.has(p) && (!mobil || MOBIL.has(p));
+    const projekt = testInfo.project.name;
+    const nebenprojekt = projekt !== 'desktop';
+    const aktiv = (p: Pruefung) => config.pruefungen.has(p) && (!NUR[projekt] || NUR[projekt].has(p));
     const bild = new Bildvergleich(context);
     const ctx: Kontext = { page, seite, testInfo, bild };
     const alle: Befund[] = [];
@@ -69,7 +78,7 @@ for (const seite of seiten) {
     await frisch();
 
     // Seitenstruktur für seitenübergreifende Auswertungen (3.2.6 Konsistente Hilfe)
-    if (!mobil) {
+    if (!nebenprojekt) {
       const hilfe = await page.evaluate(() => (window as any).__a11y.hilfeSignatur());
       await sichern({ seite: seite.name, url: page.url(), pruefung: 'struktur', geprueft: [], befunde: [], extras: { hilfe } });
     }
@@ -78,6 +87,8 @@ for (const seite of seiten) {
       await expect.soft(page.locator('body')).toMatchAriaSnapshot({ name: `${slug(seite.name) || 'start'}.aria.yml` });
     });
     await schritt('axe-core', 'axe', { sauber: true, verschmutzt: false }, () => axePruefen(page));
+    await schritt('Linktexte', 'namen', { sauber: true, verschmutzt: false }, () => namen(ctx));
+    await schritt('PDF-Dokumente', 'dokumente', { sauber: true, verschmutzt: false }, () => dokumente(ctx));
     await schritt('Nicht-Text-Kontrast', 'kontrast', { sauber: true, verschmutzt: false }, () => kontrast(ctx));
     await schritt('Tastatur', 'tastatur', { sauber: true, verschmutzt: true }, () => tastatur(ctx));
     await schritt('Hover/Fokus-Inhalte', 'hover', { sauber: true, verschmutzt: true }, () => hover(ctx));
