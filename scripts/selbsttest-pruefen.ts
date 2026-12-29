@@ -9,7 +9,9 @@ interface Erwartung {
   beschreibung: string;
   seite: string;
   kriterium?: string;
-  art?: 'automatisch' | 'kandidat';
+  art?: 'automatisch' | 'kandidat' | 'hinweis';
+  /** Teilstring des Elements */
+  element?: string;
   quelle?: string;
   titel?: string;
   /** Teilstring des Fundorts im Code */
@@ -39,12 +41,16 @@ interface Eintrag {
   quelle: string;
   titel: string;
   schluessel: string;
+  element?: string;
+  blockierend: boolean;
   baseline?: { abgelaufen: boolean };
   fundort?: { datei: string };
 }
 
-const { erwartet, sauber, storys: storyErwartung = [] } = JSON.parse(fs.readFileSync('tests/selbsttest.erwartet.json', 'utf8')) as {
+const { erwartet, unerwartet, sauber, storys: storyErwartung = [] } = JSON.parse(fs.readFileSync('tests/selbsttest.erwartet.json', 'utf8')) as {
   erwartet: Erwartung[];
+  /** Gegenproben: Stellen in kaputt.html, die richtig gebaut sind und nicht gemeldet werden dürfen */
+  unerwartet: Erwartung[];
   sauber: string[];
   storys?: StoryErwartung[];
 };
@@ -52,24 +58,35 @@ const { befunde } = JSON.parse(fs.readFileSync('reports/ergebnis.json', 'utf8'))
 
 let fehler = 0;
 console.log('Selbsttest – erwartete Befunde');
-for (const e of erwartet) {
-  const treffer = befunde.some(
+const passt = (e: Erwartung) =>
+  befunde.some(
     (b) =>
       b.seite === e.seite &&
       (!e.kriterium || b.kriterium === e.kriterium) &&
       (!e.art || b.art === e.art) &&
       (!e.quelle || b.quelle.includes(e.quelle)) &&
       (!e.titel || b.titel.includes(e.titel)) &&
+      (!e.element || (b.element ?? '').includes(e.element)) &&
       (!e.fundort || (b.fundort?.datei ?? '').includes(e.fundort)),
   );
+for (const e of erwartet) {
+  const treffer = passt(e);
   console.log(`${treffer ? '  ✓' : '  ✗'} ${e.beschreibung}`);
   if (!treffer) fehler++;
 }
 
+console.log('Selbsttest – Gegenproben (richtig gebaut, darf nicht gemeldet werden)');
+for (const e of unerwartet) {
+  const falsch = passt(e);
+  console.log(`${falsch ? '  ✗' : '  ✓'} ${e.beschreibung}`);
+  if (falsch) fehler++;
+}
+
 console.log('Selbsttest – keine Fehlalarme auf sauberen Seiten');
 for (const s of sauber) {
-  const falsch = befunde.filter((b) => b.seite === s && b.art === 'automatisch');
-  console.log(`${falsch.length ? '  ✗' : '  ✓'} ${s}: ${falsch.length} sichere Befunde`);
+  // Gestaltungshinweise gelten auf der sauberen Seite ebenfalls als Fehlalarm
+  const falsch = befunde.filter((b) => b.seite === s && b.art !== 'kandidat');
+  console.log(`${falsch.length ? '  ✗' : '  ✓'} ${s}: ${falsch.length} sichere Befunde und Hinweise`);
   for (const b of falsch) console.log(`      ${b.kriterium} ${b.titel} (${b.quelle})`);
   fehler += falsch.length;
 }
@@ -84,7 +101,12 @@ const offen = storys.filter((s) => s.kind === 'story' && s.status !== 'erledigt'
 const epics = new Set(storys.filter((s) => s.kind === 'epic').map((s) => s.id));
 const zugeordnet = new Map<string, number>();
 for (const s of offen) for (const k of [...(s.a11y?.befunde ?? []), ...(s.a11y?.kandidaten ?? [])]) zugeordnet.set(k, (zugeordnet.get(k) ?? 0) + 1);
-const ohneStory = befunde.filter((b) => !(b.baseline && !b.baseline.abgelaufen) && zugeordnet.get(b.schluessel) !== 1);
+const hinweise = befunde.filter((b) => b.art === 'hinweis');
+pruefe(
+  hinweise.every((b) => !b.blockierend && b.kriterium === 'best-practice' && !zugeordnet.has(b.schluessel)),
+  'Gestaltungshinweise blockieren nicht, nennen kein WCAG-Kriterium und stehen in keiner Story',
+);
+const ohneStory = befunde.filter((b) => b.art !== 'hinweis' && !(b.baseline && !b.baseline.abgelaufen) && zugeordnet.get(b.schluessel) !== 1);
 pruefe(!ohneStory.length, `jeder Befund steht in genau einer Story (${ohneStory.length} Abweichungen)`);
 for (const b of ohneStory.slice(0, 5)) console.log(`      ${b.seite} ${b.kriterium} ${b.titel}`);
 pruefe(offen.every((s) => s.acceptance_criteria.length >= 2), 'jede Story hat mindestens 2 Akzeptanzkriterien');

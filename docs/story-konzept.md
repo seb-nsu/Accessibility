@@ -29,6 +29,7 @@ kein Tracker-Zugriff.
 4. **Baseline-Befunde** bekommen keine Story, der Plan nennt ihr Ticket. Mit `npm run baseline -- --storys` wird die
    Story-ID zum Ticket der Altbefunde.
 5. **PDF-Dateien:** Die Prüfung meldet nur Kandidaten, sie landen zuerst in der Klärungs-Story des Epics „Barrierefreie Dokumente“. Bestätigte Befunde ergeben je Datei eine Story.
+6. **Gestaltungshinweise** (ohne WCAG-Bezug) werden keine Story, sie stehen nur im Bericht.
 
 | Epic | Kriterien |
 | --- | --- |
@@ -37,6 +38,7 @@ kein Tracker-Zugriff.
 | Formulare und Eingaben | 1.3.5, 3.2.2, 3.3.x, 4.1.3 sowie axe-Regeln zu Feldern (`label`, `select-name` …) |
 | Struktur und Semantik | 1.1.1, 1.3.1, 1.3.2, 2.4.2, 2.4.4, 2.4.6, 2.5.3, 3.1.x, 3.2.6, 4.1.2 und alles Übrige |
 | Layout, Zoom und Zielgröße | 1.3.4, 1.4.4, 1.4.10, 1.4.12, 1.4.13, 2.5.8 |
+| Bewegung und Medien | 1.2.x, 1.4.2, 2.2.1, 2.2.2, 2.3.1 |
 | Barrierefreie Dokumente | PDF (EN 301 549 Kap. 10) |
 
 ## Felder
@@ -78,5 +80,5 @@ Abhängigkeiten. Ohne Quellcode fehlt der Fundort.
 | `A11Y-02` | keine WCAG-Nummer im Titel |
 | `A11Y-03` | kein allgemeiner Titel aus der Ersatzvorlage |
 
-Der Selbsttest (`npm run selbsttest`) prüft, dass jeder Befund in genau einer Story steht, jede Story ein Epic und mindestens
+Der Selbsttest (`npm run selbsttest`) prüft, dass jeder Befund (ohne Gestaltungshinweise) in genau einer Story steht, jede Story ein Epic und mindestens
 zwei Akzeptanzkriterien hat und die Ränge lückenlos sind.

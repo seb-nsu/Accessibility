@@ -13,7 +13,7 @@
     "report": "node scripts/report.ts",
     "stories": "node scripts/stories.ts",
     "supertest": "playwright test; node scripts/report.ts && node scripts/stories.ts",
-    "selbsttest": "A11Y_PAGES=/kaputt.html,/ A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente playwright test; node scripts/report.ts && node scripts/stories.ts && node scripts/selbsttest-pruefen.ts",
+    "selbsttest": "A11Y_PAGES=/kaputt.html,/ A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,bewegung,medien,gestaltung,dokumente playwright test; node scripts/report.ts && node scripts/stories.ts && node scripts/selbsttest-pruefen.ts",
     "retest": "node scripts/retest.ts",
     "erklaerung": "node scripts/erklaerung.ts",
     "snapshots:update": "A11Y_PRUEFUNGEN=snapshot playwright test --project=desktop --update-snapshots",

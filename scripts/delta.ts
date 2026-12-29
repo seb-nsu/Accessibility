@@ -9,7 +9,7 @@ interface Eintrag {
   kriterium: string;
   titel: string;
   schweregrad: string;
-  art: 'automatisch' | 'kandidat';
+  art: 'automatisch' | 'kandidat' | 'hinweis';
   element?: string;
   schluessel: string;
   blockierend: boolean;
@@ -17,7 +17,12 @@ interface Eintrag {
 type Datei = { stand: string; blockierend: number; befunde: Eintrag[] };
 
 const [aktuellPfad = 'reports/ergebnis.json', basisPfad = 'basis/ergebnis.json'] = process.argv.slice(2);
-const lesen = (p: string): Datei | undefined => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : undefined);
+// Gestaltungshinweise stehen nur im Bericht, nicht im PR-Vergleich
+const lesen = (p: string): Datei | undefined => {
+  if (!fs.existsSync(p)) return undefined;
+  const d = JSON.parse(fs.readFileSync(p, 'utf8')) as Datei;
+  return { ...d, befunde: d.befunde.filter((b) => b.art !== 'hinweis') };
+};
 const aktuell = lesen(aktuellPfad);
 if (!aktuell) {
   console.error(`${aktuellPfad} fehlt.`);

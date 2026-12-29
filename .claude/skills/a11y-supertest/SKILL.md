@@ -59,7 +59,7 @@ Nicht alles erneut prüfen. Bearbeite:
 
 1. Abschnitt **„Zur manuellen Prüfung (Kandidaten)“** im Bericht: je Kandidat entscheiden – echter Befund (mit Schweregrad) oder kein Problem (kurz begründen). Urteile in `a11y-bewertung.json` eintragen, nur nach Bestätigung durch den Menschen:
    `{ "kriterium": "2.4.1", "seite": "Startseite", "element": "…", "urteil": "befund" | "kein-problem", "schweregrad": "Mittel", "grund": "…" }`
-2. Abschnitt **„Bleibt manuell“**: im Browser prüfen, soweit möglich.
+2. Abschnitt **„Bleibt manuell“**: im Browser prüfen, soweit möglich. Der Abschnitt **„Gestaltungshinweise“** enthält keine WCAG-Befunde: weitergeben, aber nicht als Barriere bewerten.
 3. **KI-Vorprüfung** von Inhalten: Alt-Texte (beschreibt er den Zweck? Dateiname? leer bei Infobild?), Linktexte („hier“, „mehr“), Überschriften-Gliederung, Fehlermeldungen (sagt sie, was zu tun ist?). Ergebnisse als Kandidaten markieren – ein Mensch bestätigt.
 
 Ehrlich bleiben: Echte Screenreader-Ausgabe (NVDA, JAWS, VoiceOver) kann Claude nicht hören. Der Accessibility-Tree zeigt nur, was angesagt *würde*. Dafür eine Aufgabe an den Menschen in den Bericht schreiben.

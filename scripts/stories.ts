@@ -9,7 +9,8 @@
 //   eine Story = eine Ursache (Kriterium + Regel/Familie), egal auf wie vielen Seiten;
 //   zu groß (> 8 Elemente oder > 3 Seiten) → je Seite geteilt;
 //   offene Kandidaten ohne passende Story → eine Klärungs-Story je Epic;
-//   Baseline-Befunde → keine Story, Verweis auf ihr Ticket.
+//   Baseline-Befunde → keine Story, Verweis auf ihr Ticket;
+//   Gestaltungshinweise (art „hinweis“) → keine Story, sie stehen nur im Bericht.
 //
 // Aufruf: node scripts/stories.ts [--katalog] [--vorher <stories.json>]
 //   --katalog  Maßnahmenkatalog für fremde Seiten: ohne Schätzung, ohne Abhängigkeiten
@@ -26,7 +27,7 @@ export interface Eintrag {
   kriterium: string;
   titel: string;
   schweregrad: Schweregrad;
-  art: 'automatisch' | 'kandidat';
+  art: 'automatisch' | 'kandidat' | 'hinweis';
   quelle: string;
   url: string;
   element?: string;
@@ -115,6 +116,13 @@ const EPICS = {
     description:
       'Die Seite bleibt bei 200 % Zoom, 320 px Breite und größeren Textabständen vollständig nutzbar; Klickziele sind groß genug.',
     kriterien: ['1.3.4', '1.4.4', '1.4.10', '1.4.12', '1.4.13', '2.5.8'],
+  },
+  medien: {
+    id: 'A11Y-E-MEDIEN',
+    title: 'Bewegung und Medien',
+    description:
+      'Videos haben Untertitel; Bewegung lässt sich anhalten und nimmt auf die Einstellung „weniger Bewegung“ Rücksicht. Wichtig für gehörlose Menschen und für Menschen, die Bewegung ablenkt oder krank macht.',
+    kriterien: ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.4.2', '2.2.1', '2.2.2', '2.3.1'],
   },
   dokumente: {
     id: 'A11Y-E-DOKUMENTE',
@@ -320,6 +328,48 @@ const VORLAGEN: Record<string, Vorlage> = {
     nutzen: `Als ${NUTZER.screenreader} möchte ich in der Linkliste erkennen, wohin ein Link führt, damit ich ohne Umgebungstext navigiere.`,
     verhalten: ['Kein Link heißt nur „hier“, „mehr“ oder „weiter“; der Linktext oder ein aria-label nennt das Ziel.'],
   },
+  '1.1.1|Grafik ohne Namen': {
+    titel: 'Grafiken benennen oder als Schmuck markieren',
+    nutzen: `Als ${NUTZER.screenreader} möchte ich wissen, was eine Grafik zeigt, damit ich dieselbe Information erhalte.`,
+    verhalten: ['Jede betroffene svg- oder canvas-Grafik hat role="img" und ein aria-label mit ihrem Zweck oder, wenn sie Schmuck ist, aria-hidden="true".'],
+    manuell: 'Ein Mensch bestätigt für jede betroffene Grafik, ob sie Information trägt und der Name den Zweck beschreibt.',
+  },
+  '2.2.2': {
+    titel: 'Bewegte Inhalte anhaltbar machen',
+    nutzen: 'Als Mensch, den Bewegung ablenkt oder krank macht, möchte ich sie anhalten, damit ich die Seite lesen kann.',
+    verhalten: [
+      'Gegeben eine Bewegung, die von selbst startet und länger als 5 Sekunden läuft, wenn der Knopf zum Anhalten per Maus oder Tastatur gedrückt wird, dann steht sie still.',
+      'Gegeben die Einstellung „weniger Bewegung“ (prefers-reduced-motion: reduce), wenn die Seite geladen ist, dann läuft die Bewegung nicht.',
+    ],
+  },
+  'axe:video-caption': {
+    titel: 'Untertitel für Videos bereitstellen',
+    nutzen: 'Als gehörloser Mensch möchte ich lesen, was im Video gesprochen wird, damit ich seinen Inhalt verstehe.',
+    verhalten: ['Jedes betroffene Video mit Ton hat ein track-Element mit kind="captions", das lädt und mindestens 1 Untertitel enthält.'],
+    manuell: 'Ein Mensch sieht jedes betroffene Video einmal an und bestätigt, dass die Untertitel Sprache und wichtige Geräusche vollständig wiedergeben.',
+  },
+  '1.2.2|Untertitelspur ohne Inhalt': {
+    titel: 'Defekte Untertitelspuren reparieren',
+    nutzen: 'Als gehörloser Mensch möchte ich vorhandene Untertitel auch sehen, damit ich den Inhalt des Videos verstehe.',
+    verhalten: ['Jede betroffene Untertiteldatei lädt mit Status 200 und enthält mindestens 1 Untertitel.'],
+    manuell: 'Ein Mensch sieht jedes betroffene Video einmal mit eingeschalteten Untertiteln an.',
+  },
+  '1.2.2|Eingebettetes Video: Untertitel prüfen': {
+    titel: 'Untertitel für eingebettete Videos hinterlegen',
+    nutzen: 'Als gehörloser Mensch möchte ich lesen, was im eingebetteten Video gesprochen wird, damit ich seinen Inhalt verstehe.',
+    verhalten: ['Jedes betroffene Video bietet im Player des Anbieters geprüfte, nicht nur automatisch erzeugte Untertitel an.'],
+    manuell: 'Ein Mensch sieht jedes betroffene Video einmal mit eingeschalteten Untertiteln an.',
+  },
+  'axe:autocomplete-valid': {
+    titel: 'Gültige autocomplete-Werte setzen',
+    nutzen: 'Als Mensch mit motorischer Einschränkung möchte ich, dass der Browser meine Daten einträgt, damit ich wenig tippen muss.',
+    verhalten: ['Jedes betroffene Feld nutzt einen Wert aus der Liste des HTML-Standards, der zum Zweck des Feldes passt (z. B. email, tel, given-name).'],
+  },
+  '1.3.5': {
+    titel: 'autocomplete-Werte an den Zweck des Feldes anpassen',
+    nutzen: 'Als Mensch mit motorischer Einschränkung möchte ich, dass der Browser die richtigen Daten einträgt, damit ich wenig tippen muss.',
+    verhalten: ['Jedes betroffene Feld nutzt einen Wert aus der Liste des HTML-Standards, der zu Feldtyp und Zweck passt (z. B. type="email" mit autocomplete="email").'],
+  },
   'axe:label-content-name-mismatch': {
     titel: 'Sichtbare Beschriftung in den zugänglichen Namen übernehmen',
     nutzen: `Als Nutzer:in einer Sprachsteuerung möchte ich Elemente mit ihrem sichtbaren Text ansprechen, damit „Klicke …“ funktioniert.`,
@@ -398,6 +448,7 @@ export function planen(befunde: Eintrag[], opts: { katalog: boolean; vorher?: St
   const gruppen = new Map<string, Gruppe>();
 
   for (const original of befunde) {
+    if (original.art === 'hinweis') continue;
     if (original.baseline && !original.baseline.abgelaufen) {
       baseline.push(original);
       continue;

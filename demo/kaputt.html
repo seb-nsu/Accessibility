@@ -28,6 +28,19 @@
     .mini { display: inline-block; width: 14px; height: 14px; font-size: 10px; line-height: 14px; text-align: center; background: #ddd; color: #111; }
     /* passt bei voller Breite in eine Zeile, bei 200 % Zoom nicht mehr (1.4.4) */
     .zoomkasten { width: 50vw; height: 1.4em; overflow: hidden; }
+    /* Bewegung: .laufband ignoriert „weniger Bewegung“ (2.2.2), .puls hält sich daran (Gegenprobe) */
+    @keyframes laufen { from { transform: translateX(0); } to { transform: translateX(200px); } }
+    @keyframes pulsen { 50% { background: #9cf; } }
+    .laufband { width: 12em; animation: laufen 3s linear infinite; }
+    .puls { width: 12em; animation: pulsen 2s infinite; }
+    @media (prefers-reduced-motion: reduce) { .puls { animation: none; } }
+    /* Gestaltungshinweise ohne WCAG-Bezug */
+    .eng { width: 6em; border: 1px solid #555; }
+    .halb { width: 14em; height: 1.8em; line-height: 1.2; overflow: hidden; }
+    .gekuerzt { width: 8em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .winzig { font-size: 9px; }
+    .springt:hover { border-width: 8px; }
+    .hebt:hover { transform: translateY(-4px); }
     .tipp { display: none; position: absolute; background: #333; color: #fff; padding: 0.25rem; margin-top: 2.2rem; }
     @media (prefers-color-scheme: dark) {
       body { background: #222; color: #444; }
@@ -57,6 +70,26 @@
     <p><button aria-label="Formular abschicken">Senden</button></p>
     <div class="zoomkasten">Passt in eine Zeile, aber nicht bei 200 % Zoom.</div>
     <p><a href="/ungetaggt.pdf">Preisliste als PDF</a></p>
+
+    <p class="laufband" id="laufband">Laufband ohne Pause</p>
+    <p class="puls" id="puls">Hält sich an die Einstellung</p>
+    <p>Neuigkeiten: <span id="ticker">Meldung 1</span></p>
+    <video id="film-stumm" src="/film.webm" width="160" height="90" autoplay muted loop></video>
+    <video id="film-spur" src="/film.webm" width="160" height="90" preload="none"><track kind="captions" srclang="de" src="/fehlt.vtt"></video>
+    <video id="film-gut" src="/film.webm" width="160" height="90" preload="none"><track kind="captions" srclang="de" src="/film.vtt"></video>
+
+    <p><input id="ac-falsch" type="email" autocomplete="e-mail" aria-label="E-Mail"></p>
+    <p><input id="ac-typ" type="email" autocomplete="tel" aria-label="E-Mail privat"></p>
+    <p><input id="ac-none" type="text" autocomplete="none" aria-label="Vorname"></p>
+
+    <div><svg id="grafik" width="120" height="60"><path d="M0 60 L40 20 L80 40 L120 0" stroke="#111" fill="none"/></svg></div>
+    <div><svg id="grafik-schmuck" width="120" height="60" aria-hidden="true"><circle cx="30" cy="30" r="20"/></svg></div>
+
+    <div class="eng" id="ueberlauf">Donaudampfschifffahrtsgesellschaft</div>
+    <div class="halb" id="abgeschnitten">Dieser Text braucht zwei Zeilen, der Kasten zeigt aber nur eine und eine halbe.</div>
+    <div class="gekuerzt" id="gekuerzt">Mit Auslassungspunkten gewollt gekürzt</div>
+    <p class="winzig" id="winzig">Kleingedrucktes, das niemand lesen kann.</p>
+    <p><button class="springt" id="springt">Wird dicker</button> <button class="hebt" id="hebt">Hebt sich nur</button></p>
     <div class="lang"></div>
     <p><a href="#unten-1">Link unter dem Banner 1</a></p>
     <p><a href="#unten-2">Link unter dem Banner 2</a></p>
@@ -72,6 +105,9 @@
     const t = document.getElementById('tipp');
     k.addEventListener('mouseenter', () => { t.style.display = 'block'; });
     k.addEventListener('mouseleave', () => { t.style.display = 'none'; });
+    // Ticker wechselt von selbst, ohne Pause (2.2.2)
+    let n = 1;
+    setInterval(() => { document.getElementById('ticker').textContent = `Meldung ${(n++ % 9) + 1}`; }, 1500);
   </script>
 </body>
 </html>
