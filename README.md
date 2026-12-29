@@ -162,3 +162,7 @@ Der Skill `a11y-supertest` führt den kompletten Ablauf (Phasen 1–7) inklusive
 ## Grenzen
 
 Ersetzt weder Tests mit Menschen mit Behinderung noch ein zertifiziertes Audit. Echte Screenreader-Ausgabe muss ein Mensch prüfen. Kontrastmodus und Dunkelmodus werden per Browser-Emulation geprüft; das Verhalten echter Betriebssystem-Einstellungen kann im Detail abweichen.
+
+## Lizenz
+
+[MIT](LICENSE)
