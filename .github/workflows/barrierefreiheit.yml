@@ -90,7 +90,7 @@ jobs:
           node scripts/sitemap.ts
           echo "A11Y_PAGES_FILE=reports/seiten.json" >> "$GITHUB_ENV"
           # Sitemap-Seiten haben keine eingecheckten Snapshots
-          echo "A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente" >> "$GITHUB_ENV"
+          echo "A11Y_PRUEFUNGEN=axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,bewegung,medien,gestaltung,dokumente" >> "$GITHUB_ENV"
 
       - name: Supertest ausführen
         run: npx playwright test
@@ -202,7 +202,7 @@ jobs:
     env:
       BASE_URL: ''
       A11Y_PAGES: /kaputt.html,/
-      A11Y_PRUEFUNGEN: axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente
+      A11Y_PRUEFUNGEN: axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,bewegung,medien,gestaltung,dokumente
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

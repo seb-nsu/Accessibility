@@ -153,6 +153,138 @@
       "seite": "/kaputt.html",
       "kriterium": "2.1.2",
       "fundort": "demo/kaputt.html"
+    },
+    {
+      "beschreibung": "2.2.2 CSS-Laufband läuft trotz „weniger Bewegung“",
+      "seite": "/kaputt.html",
+      "kriterium": "2.2.2",
+      "art": "kandidat",
+      "titel": "Bewegung läuft trotz",
+      "element": "#laufband"
+    },
+    {
+      "beschreibung": "2.2.2 Ticker per Skript läuft trotz „weniger Bewegung“",
+      "seite": "/kaputt.html",
+      "kriterium": "2.2.2",
+      "art": "kandidat",
+      "titel": "Bewegung läuft trotz",
+      "element": "#ticker"
+    },
+    {
+      "beschreibung": "2.2.2 Video startet von selbst",
+      "seite": "/kaputt.html",
+      "kriterium": "2.2.2",
+      "art": "kandidat",
+      "titel": "Bewegung läuft trotz",
+      "element": "#film-stumm"
+    },
+    {
+      "beschreibung": "1.2.2 Video ohne Untertitelspur (axe)",
+      "seite": "/kaputt.html",
+      "kriterium": "1.2.2",
+      "art": "kandidat",
+      "quelle": "video-caption",
+      "element": "#film-stumm"
+    },
+    {
+      "beschreibung": "1.2.2 Untertitelspur lädt nicht",
+      "seite": "/kaputt.html",
+      "kriterium": "1.2.2",
+      "art": "kandidat",
+      "quelle": "medien-skript",
+      "element": "#film-spur"
+    },
+    {
+      "beschreibung": "1.3.5 unbekannter autocomplete-Wert (axe)",
+      "seite": "/kaputt.html",
+      "kriterium": "1.3.5",
+      "art": "automatisch",
+      "quelle": "autocomplete-valid",
+      "element": "#ac-falsch"
+    },
+    {
+      "beschreibung": "1.3.5 autocomplete passt nicht zum Feldtyp",
+      "seite": "/kaputt.html",
+      "kriterium": "1.3.5",
+      "art": "kandidat",
+      "quelle": "formular-skript",
+      "element": "#ac-typ"
+    },
+    {
+      "beschreibung": "1.3.5 autocomplete=\"none\"",
+      "seite": "/kaputt.html",
+      "kriterium": "1.3.5",
+      "art": "kandidat",
+      "quelle": "formular-skript",
+      "element": "#ac-none"
+    },
+    {
+      "beschreibung": "1.1.1 svg ohne Namen",
+      "seite": "/kaputt.html",
+      "kriterium": "1.1.1",
+      "art": "kandidat",
+      "quelle": "namen-skript",
+      "element": "#grafik"
+    },
+    {
+      "beschreibung": "Hinweis: Text läuft über",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "titel": "läuft über",
+      "element": "#ueberlauf"
+    },
+    {
+      "beschreibung": "Hinweis: Text abgeschnitten",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "titel": "abgeschnitten",
+      "element": "#abgeschnitten"
+    },
+    {
+      "beschreibung": "Hinweis: Schrift zu klein",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "titel": "zu klein",
+      "element": "#winzig"
+    },
+    {
+      "beschreibung": "Hinweis: Layout springt beim Überfahren",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "titel": "springt",
+      "element": "#springt"
+    }
+  ],
+  "unerwartet": [
+    {
+      "beschreibung": "2.2.2 Animation, die bei „weniger Bewegung“ stoppt",
+      "seite": "/kaputt.html",
+      "kriterium": "2.2.2",
+      "element": "#puls"
+    },
+    {
+      "beschreibung": "1.2.2 Video mit funktionierender Untertitelspur",
+      "seite": "/kaputt.html",
+      "kriterium": "1.2.2",
+      "element": "#film-gut"
+    },
+    {
+      "beschreibung": "1.1.1 Schmuckgrafik mit aria-hidden",
+      "seite": "/kaputt.html",
+      "kriterium": "1.1.1",
+      "element": "#grafik-schmuck"
+    },
+    {
+      "beschreibung": "Hinweis: gewolltes Kürzen mit Auslassungspunkten",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "element": "#gekuerzt"
+    },
+    {
+      "beschreibung": "Hinweis: Anheben per transform verschiebt nichts",
+      "seite": "/kaputt.html",
+      "art": "hinweis",
+      "element": "#hebt"
     }
   ],
   "storys": [
@@ -184,6 +316,11 @@
     {
       "beschreibung": "Offene Verdachtsfälle als Klärungs-Story",
       "titel": "Verdachtsfälle zu „Bedienung per Tastatur“ bewerten"
+    },
+    {
+      "beschreibung": "Bewegung und Untertitel als Klärungs-Story im neuen Epic",
+      "titel": "Verdachtsfälle zu „Bewegung und Medien“ bewerten",
+      "epic": "A11Y-E-MEDIEN"
     }
   ]
 }

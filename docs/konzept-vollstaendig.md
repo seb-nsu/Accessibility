@@ -76,10 +76,10 @@ Welche Kriterien die Tests in diesem Repository bereits abdecken, zeigt die Spal
 | Kriterium | Stufe | Code-Prüfung | Live-Prüfung | Automatisierbar über | Art |
 | --- | --- | --- | --- | --- | --- |
 | ★ 1.1.1 Nicht-Text-Inhalt | A | `alt` fehlt, leeres `alt` bei Info-Bildern, Icon-Buttons ohne Namen | Accessibility-Tree: Name jedes Bilds; Alt-Text inhaltlich sinnvoll? | Lint + axe (fehlt); KI (sinnvoll?) | H |
-| 1.2.2 / 1.2.4 / 1.2.5 Untertitel, Audiodeskription | A/AA | `<track>` vorhanden? | Medien abspielen, Untertitel prüfen | Lint (`<video>` ohne `<track>`); Qualität bleibt manuell | M |
+| 1.2.2 / 1.2.4 / 1.2.5 Untertitel, Audiodeskription | A/AA | `<track>` vorhanden? | Medien abspielen, Untertitel prüfen | Lint und axe (`<video>` ohne Untertitelspur), Skript (Spur defekt, eingebettete Player); Qualität bleibt manuell | H |
 | 1.3.1 Info und Beziehungen | A | Semantik: `h1–h6`, Listen, `<th scope>`, `<label for>`, Landmarks | Überschriften-Gliederung, Landmarks im Tree | Lint + axe; Snapshot | H |
 | 1.3.2 Bedeutungstragende Reihenfolge | A | DOM-Reihenfolge vs. CSS-Umordnung (`order`, `absolute`) | Linearisierte Lesereihenfolge | Skript: DOM- mit Bildschirmreihenfolge vergleichen | H |
-| 1.3.5 Zweck von Eingabefeldern | AA | `autocomplete` an Personendaten-Feldern | – | axe | A |
+| 1.3.5 Zweck von Eingabefeldern | AA | `autocomplete` an Personendaten-Feldern | – | axe (unbekannte Werte); Skript (Wert passt nicht zum Feldtyp) | H |
 | 1.4.1 Benutzung von Farbe | A | Links nur farblich abgesetzt? | Graustufen-Ansicht | axe (Links im Fließtext) | H |
 | ★ 1.4.3 Kontrast Text | AA | Farb-Tokens gegen 4,5:1 / 3:1 (groß) | Berechnete Farben im gerenderten Zustand, inkl. Hover | geprüfte Token-Paare + axe | A |
 | 1.4.4 / 1.4.10 Textgröße, Reflow | AA | feste Höhen, `px`-Schriften, `overflow:hidden` | Zoom 200 %, Viewport 320 px: nichts abgeschnitten, kein Querscrollen | Skript: 320 px, `scrollWidth > clientWidth` | H |
@@ -93,7 +93,7 @@ Welche Kriterien die Tests in diesem Repository bereits abdecken, zeigt die Spal
 | --- | --- | --- | --- | --- | --- |
 | ★ 2.1.1 Tastatur | A | `onClick` auf `div`/`span` ohne `tabindex`/`onKeyDown` | Alles per Tab, Enter, Leertaste, Pfeiltasten bedienbar | Lint; Skript: jedes klickbare Element per Tab erreichbar | H |
 | ★ 2.1.2 Keine Tastaturfalle | A | Modals ohne Esc-Handler | Fokus kommt aus jedem Widget wieder heraus | Skript: n-mal Tab, Fokus verlässt Widget; Esc schließt Modal | H |
-| 2.2.1 / 2.2.2 Zeit, Bewegung | A | Timeouts, Autoplay-Karussells | Pausieren möglich? | Lint (`autoplay`) | M |
+| 2.2.1 / 2.2.2 Zeit, Bewegung | A | Timeouts, Autoplay-Karussells | Pausieren möglich? | Lint (`autoplay`); Skript: Vergleich mit und ohne „weniger Bewegung“ (2.2.2) | H |
 | 2.3.1 Blitzen | A | – | > 3 Blitze pro Sekunde? | – | M |
 | 2.4.1 Blöcke umgehen | A | Skip-Link, `<main>` | Skip-Link erster Tab-Stopp und funktionsfähig | axe; Skript: erster Tab-Stopp | A |
 | 2.4.2 Seitentitel | A | `<title>` eindeutig | – | axe | A |
@@ -147,7 +147,7 @@ Ziel: Die manuelle Prüfung schrumpft auf Urteilsfragen und auf das, was sich se
 
 ### Was manuell bleibt
 
-Echte Screenreader-Nutzung kritischer Abläufe, das abschließende Urteil über Alt-Texte und Verständlichkeit, die Qualität von Untertiteln, Ziehbewegungen (2.5.7), redundante Eingaben (3.3.7), Blitzen (2.3.1), Zeit/Bewegung (2.2.x) und eigene komplexe Widgets – außerdem die Bewertung aller Kandidaten. Diese Prüfungen laufen im Volltest und für neue oder geänderte Komponenten, nicht bei jedem Release. Kontrast- und Dunkelmodus werden per Browser-Emulation geprüft; echte Betriebssystem-Einstellungen können im Detail abweichen.
+Echte Screenreader-Nutzung kritischer Abläufe, das abschließende Urteil über Alt-Texte und Verständlichkeit, die Qualität von Untertiteln, Ziehbewegungen (2.5.7), redundante Eingaben (3.3.7), Blitzen (2.3.1), Zeitlimits (2.2.1), das Anhalten von Bewegung (2.2.2) und eigene komplexe Widgets – außerdem die Bewertung aller Kandidaten. Diese Prüfungen laufen im Volltest und für neue oder geänderte Komponenten, nicht bei jedem Release. Kontrast- und Dunkelmodus werden per Browser-Emulation geprüft; echte Betriebssystem-Einstellungen können im Detail abweichen.
 
 ## Optimierungen (Stand 26.11.2026)
 

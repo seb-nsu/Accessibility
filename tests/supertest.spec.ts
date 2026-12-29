@@ -24,6 +24,9 @@ import { kontrast } from './pruefungen/kontrast';
 import { layout } from './pruefungen/layout';
 import { tastatur } from './pruefungen/tastatur';
 import { namen } from './pruefungen/namen';
+import { bewegung } from './pruefungen/bewegung';
+import { gestaltung } from './pruefungen/gestaltung';
+import { medien } from './pruefungen/medien';
 import { dokumente } from './pruefungen/dokumente';
 import type { Kontext, PruefErgebnis } from './pruefungen/typen';
 
@@ -87,11 +90,13 @@ for (const seite of seiten) {
       await expect.soft(page.locator('body')).toMatchAriaSnapshot({ name: `${slug(seite.name) || 'start'}.aria.yml` });
     });
     await schritt('axe-core', 'axe', { sauber: true, verschmutzt: false }, () => axePruefen(page));
-    await schritt('Linktexte', 'namen', { sauber: true, verschmutzt: false }, () => namen(ctx));
+    await schritt('Linktexte und Grafiken', 'namen', { sauber: true, verschmutzt: false }, () => namen(ctx));
+    await schritt('Medien', 'medien', { sauber: true, verschmutzt: false }, () => medien(ctx));
     await schritt('PDF-Dokumente', 'dokumente', { sauber: true, verschmutzt: false }, () => dokumente(ctx));
     await schritt('Nicht-Text-Kontrast', 'kontrast', { sauber: true, verschmutzt: false }, () => kontrast(ctx));
     await schritt('Tastatur', 'tastatur', { sauber: true, verschmutzt: true }, () => tastatur(ctx));
     await schritt('Hover/Fokus-Inhalte', 'hover', { sauber: true, verschmutzt: true }, () => hover(ctx));
+    await schritt('Gestaltungshinweise', 'gestaltung', { sauber: true, verschmutzt: true }, () => gestaltung(ctx));
     await schritt('Kontextwechsel bei Eingabe', 'eingabe', { sauber: true, verschmutzt: true }, () => eingabe(ctx));
     await schritt('Formulare', 'formulare', { sauber: true, verschmutzt: config.formulareAbsenden }, () => formulare(ctx));
     await schritt('Layout', 'layout', { sauber: false, verschmutzt: true }, () => layout(ctx));
@@ -99,6 +104,7 @@ for (const seite of seiten) {
       await kontrastmodus(ctx),
       ...(config.pruefungen.has('axe') ? [await dunkelmodus(ctx)] : []),
     ]);
+    await schritt('Bewegung', 'bewegung', { sauber: false, verschmutzt: true }, () => bewegung(ctx));
 
     await bild.schliessen();
 

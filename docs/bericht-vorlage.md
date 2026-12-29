@@ -13,7 +13,7 @@ Bewertet wird die Wirkung auf Nutzer:innen, nicht die Anzahl der Fundstellen.
 | Mittel | Spürbare Hürde, Umweg vorhanden | Kontrast 3,8:1 bei Fließtext | nächstes Quartal | moderate |
 | Gering | Stört, behindert kaum | redundanter Alt-Text neben Bildunterschrift | Backlog | minor |
 
-`Kritisch` und `Hoch` lassen den CI-Build fehlschlagen (einstellbar in `a11y.config.ts` → `failOn`). Kandidaten blockieren nie.
+`Kritisch` und `Hoch` lassen den CI-Build fehlschlagen (einstellbar in `a11y.config.ts` → `failOn`). Kandidaten blockieren nie. Gestaltungshinweise stehen in einem eigenen Abschnitt, haben keinen WCAG-Bezug und zählen nicht zum Ergebnis.
 
 ## Vorlage pro Befund
 

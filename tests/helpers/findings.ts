@@ -13,8 +13,9 @@ export interface Befund {
   /**
    * automatisch = sicherer Befund, kann den Build fehlschlagen lassen
    * kandidat    = Verdacht, ein Mensch bewertet ihn (Phase 4)
+   * hinweis     = Gestaltungshinweis ohne WCAG-Bezug: nur im Bericht, blockiert nie, keine Story
    */
-  art: 'automatisch' | 'kandidat';
+  art: 'automatisch' | 'kandidat' | 'hinweis';
   /** Woher der Befund stammt: axe-core (regel), tastatur-skript … */
   quelle: string;
   url: string;

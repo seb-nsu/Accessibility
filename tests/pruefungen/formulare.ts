@@ -1,6 +1,8 @@
 /**
  * Formular-Skripte.
  *
+ * 1.3.5 autocomplete passt nicht zum Feldtyp oder ist ein Ersatzwort wie „none“ → Kandidat
+ *       (unbekannte Werte meldet axe: autocomplete-valid; diese beiden Fälle lässt axe durch)
  * 3.3.8 Einfügen ins Passwortfeld blockiert                               → sicher, Hoch
  * 3.3.1 Leeres Absenden ohne erkennbare Fehlermeldung (opt-in)            → Kandidat
  * 4.1.3 Meldung erscheint sichtbar, aber nicht in einer Live-Region (opt-in) → Kandidat
@@ -16,7 +18,7 @@ import type { Kontext, PruefErgebnis } from './typen';
 export async function formulare({ page, seite }: Kontext): Promise<PruefErgebnis> {
   const url = page.url();
   const befunde: Befund[] = [];
-  const geprueft = ['3.3.8'];
+  const geprueft = ['1.3.5', '3.3.8'];
 
   const felder: { selektor: string; blockiert: boolean }[] = await page.evaluate(() =>
     (window as any).__a11y.einfuegenBlockiert(),
@@ -32,6 +34,26 @@ export async function formulare({ page, seite }: Kontext): Promise<PruefErgebnis
       element: f.selektor,
       problem: 'Das paste-Ereignis wird unterdrückt; Passwortmanager und Copy-and-paste funktionieren nicht.',
       behebung: 'onpaste-Handler bzw. preventDefault() für paste entfernen.',
+    });
+  }
+
+  const autocomplete: { selektor: string; wert: string; typ: string; art: 'wert' | 'typ' }[] = await page.evaluate(() =>
+    (window as any).__a11y.autocompleteFehler(),
+  );
+  for (const f of autocomplete) {
+    befunde.push({
+      kriterium: '1.3.5',
+      titel: f.art === 'typ' ? 'autocomplete passt nicht zum Feldtyp' : 'autocomplete mit ungültigem Ersatzwort',
+      schweregrad: f.art === 'typ' ? 'Mittel' : 'Gering',
+      art: 'kandidat',
+      quelle: 'formular-skript',
+      url,
+      element: f.selektor,
+      problem:
+        f.art === 'typ'
+          ? `Feld vom Typ „${f.typ}“ hat autocomplete="${f.wert}"; der Browser schlägt dann falsche Daten vor.`
+          : `autocomplete="${f.wert}" ist kein Wert des HTML-Standards. Prüfen, ob das Feld Angaben zur Person abfragt.`,
+      behebung: 'Wert passend zum Zweck setzen (z. B. email, tel, name) oder autocomplete="off", wenn das Feld keine Angaben zur Person abfragt.',
     });
   }
 

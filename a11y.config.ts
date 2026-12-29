@@ -35,14 +35,17 @@ export interface Seite {
 export const ALLE_PRUEFUNGEN = [
   'snapshot', //   1.3.1/4.1.2 Regression des Accessibility-Trees
   'axe', //        Regel-Scan WCAG 2.0–2.2 A/AA
-  'formulare', //  3.3.8 (+ 3.3.1/4.1.3 opt-in)
+  'formulare', //  1.3.5, 3.3.8 (+ 3.3.1/4.1.3 opt-in)
   'kontrast', //   1.4.11 Nicht-Text-Kontrast von Bedienelementen
   'tastatur', //   2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 2.4.11, 3.2.1
   'hover', //      1.4.13 Inhalte bei Hover/Fokus
   'eingabe', //    3.2.2 Kontextwechsel bei Eingabe
   'layout', //     1.4.10, 1.4.12
   'darstellung', // Kontrastmodus (forced colors) und Dunkelmodus
-  'namen', //      2.4.4 Linkzweck (nichtssagende und mehrdeutige Linktexte)
+  'namen', //      2.4.4 Linkzweck (nichtssagende und mehrdeutige Linktexte), 1.1.1 Grafiken ohne Namen
+  'bewegung', //   2.2.2 läuft etwas trotz „weniger Bewegung“ weiter?
+  'medien', //     1.2.2 Untertitelspuren und eingebettete Player
+  'gestaltung', // Hinweise ohne WCAG-Bezug: Überlauf, abgeschnitten, Schriftgröße, Springen beim Überfahren
   'dokumente', //  verlinkte PDF-Dateien: Tags, Sprache, Titel (EN 301 549 Kap. 10)
 ] as const;
 export type Pruefung = (typeof ALLE_PRUEFUNGEN)[number];
@@ -69,6 +72,8 @@ export const config = {
   maxFokusPruefungen: 60,
   /** Obergrenze Elemente, auf die für 1.4.13 der Mauszeiger bewegt wird */
   maxHover: 30,
+  /** Beobachtungszeit je Durchgang für 2.2.2 in ms (Kriterium greift bei Bewegung über 5 Sekunden) */
+  bewegungMs: 8_000,
   /**
    * Fokusindikator gilt als deutlich, wenn mindestens dieser Anteil des Element-Umfangs
    * (in Pixeln) mit Kontrast ≥ 3:1 die Farbe wechselt. Darunter: Kandidat "schwach sichtbar".

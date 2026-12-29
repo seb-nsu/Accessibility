@@ -17,7 +17,7 @@ export interface Befund {
   kriterium: string;
   titel: string;
   schweregrad: Schweregrad;
-  art: 'automatisch' | 'kandidat';
+  art: 'automatisch' | 'kandidat' | 'hinweis';
   quelle: string;
   url: string;
   element?: string;
@@ -237,6 +237,21 @@ if (kandidaten.length) {
 }
 z.push('');
 
+// Gestaltungshinweise zählen weder als Befund noch als Kandidat
+const hinweise = alle.filter((b) => b.art === 'hinweis');
+if (hinweise.length) {
+  z.push(`## Gestaltungshinweise (${hinweise.length}, kein WCAG-Befund)`, '');
+  z.push('Typische Fehler der Oberfläche. Sie blockieren nichts, zählen nicht zum Ergebnis und werden keine Story.', '');
+  z.push('| Seite | Hinweis | Element | Fundort Code | Behebung |');
+  z.push('| --- | --- | --- | --- | --- |');
+  for (const b of hinweise) {
+    z.push(
+      `| ${esc(b.seite)} | ${esc(b.titel)}: ${esc(b.problem)} | \`${esc(b.element)}\` | ${b.fundort ? `${b.fundort.datei}:${b.fundort.zeile}` : '–'} | ${esc(b.behebung)} |`,
+    );
+  }
+  z.push('');
+}
+
 // ---------- Verlauf (Trend über Läufe) ----------
 interface Lauf {
   stand: string;
@@ -290,6 +305,13 @@ const abgedeckt = new Set([...seiten.values()].flatMap((s) => [...s.geprueft]));
 z.push('## Bleibt manuell', '');
 z.push('Diese Kriterien hat kein Skript abgedeckt. Prüfung im Volltest bzw. für neue/geänderte Komponenten:', '');
 for (const k of Object.keys(KRITERIEN).filter((k) => !abgedeckt.has(k))) z.push(`- [ ] ${kName(k)}`);
+for (const e of ergebnisse.filter((x) => x.pruefung === 'bewegung')) {
+  const gestoppt = (e.extras?.bewegungGestoppt as { selektor: string }[] | undefined) ?? [];
+  if (gestoppt.length)
+    z.push(
+      `- [ ] 2.2.2 auf ${seitenName(e)}: ${gestoppt.length} Bewegung(en) stoppen nur mit der Systemeinstellung „weniger Bewegung“ (${gestoppt.slice(0, 5).map((g) => `\`${g.selektor}\``).join(', ')}). Gibt es auch einen Knopf zum Anhalten?`,
+    );
+}
 z.push('- [ ] Kritische Abläufe einmal mit Screenreader (NVDA/VoiceOver) durchspielen');
 z.push('- [ ] Alt-Texte, Linktexte, Fehlermeldungen inhaltlich bewerten (KI-Vorprüfung + Bestätigung)', '');
 
@@ -313,7 +335,7 @@ const sarif = {
     {
       tool: { driver: { name: 'a11y-supertest', informationUri: 'https://www.w3.org/TR/WCAG22/', rules: [] as unknown[] } },
       results: alle
-        .filter((b) => !(b.baseline && !b.baseline.abgelaufen))
+        .filter((b) => b.art !== 'hinweis' && !(b.baseline && !b.baseline.abgelaufen))
         .map((b) => {
           const id = `WCAG-${b.kriterium}`;
           if (!regeln.has(id)) regeln.set(id, { id, name: KRITERIEN[b.kriterium]?.name ?? b.kriterium, helpUri: b.hilfe });

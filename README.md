@@ -1,6 +1,6 @@
 # Accessibility – Barrierefreiheits-Supertest
 
-Prüft Websites nach **WCAG 2.2 Stufe AA** und ordnet jeden Befund der **EN 301 549** (BFSG) zu. Ein Regel-Scan (axe-core) wird mit Skripten kombiniert, die einen Großteil der sonst manuellen Prüfung übernehmen: Tastatur, Fokus, Reflow, Textabstand, Tooltips, Formulare, Kontrastmodus und Dunkelmodus. Snapshot-Vergleich und Baseline sorgen dafür, dass nur Neues und Geändertes Aufmerksamkeit braucht.
+Prüft Websites nach **WCAG 2.2 Stufe AA** und ordnet jeden Befund der **EN 301 549** (BFSG) zu. Ein Regel-Scan (axe-core) wird mit Skripten kombiniert, die einen Großteil der sonst manuellen Prüfung übernehmen: Tastatur, Fokus, Reflow, Textabstand, Tooltips, Formulare, Bewegung, Kontrastmodus und Dunkelmodus. Snapshot-Vergleich und Baseline sorgen dafür, dass nur Neues und Geändertes Aufmerksamkeit braucht.
 
 | | |
 | --- | --- |
@@ -54,10 +54,13 @@ Alle Prüfungen laufen in **einem Test pro Seite und Zustand** (`tests/supertest
 | `tastatur` | 2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 2.4.11, 3.2.1 | Tastaturfalle (außerhalb modaler Dialoge), unsichtbarer Fokus, verdeckter Fokus, Seitenwechsel bei Fokus | schwacher Fokus (< 3:1), klickbar ohne Tastatur, Skip-Link, Fokussprünge, Dialog ohne Esc / Fokus nicht zurück |
 | `hover` | 1.4.13 | – | Tooltip nicht per Esc ausblendbar, nicht überfahrbar |
 | `eingabe` | 3.2.2 | – | Auswahl löst Seitenwechsel aus |
-| `formulare` | 3.3.8 (+ 3.3.1, 4.1.3 opt-in) | Einfügen ins Passwortfeld blockiert | fehlende Fehlermeldung, Statusmeldung ohne Live-Region |
+| `formulare` | 1.3.5, 3.3.8 (+ 3.3.1, 4.1.3 opt-in) | Einfügen ins Passwortfeld blockiert | `autocomplete` passt nicht zum Feldtyp, fehlende Fehlermeldung, Statusmeldung ohne Live-Region |
 | `layout` | 1.4.4, 1.4.10, 1.4.12 | Querscrollen bei 320 px | Ausnahmen (Tabellen), abgeschnittener Text bei Textabstand oder 200 % Zoom |
 | `darstellung` | 2.4.7 im **Kontrastmodus**, 1.4.3 im **Dunkelmodus** | Kontrastverstöße im Dunkelmodus | Fokus im Kontrastmodus unsichtbar (z. B. nur `box-shadow`) |
-| `namen` | 2.4.4 | – | Linktext „hier“, „mehr“; gleicher Linktext für verschiedene Ziele |
+| `namen` | 1.1.1, 2.4.4 | – | Linktext „hier“, „mehr“; gleicher Linktext für verschiedene Ziele; `svg` und `canvas` ohne Namen |
+| `bewegung` | 2.2.2 | – | Bewegung läuft trotz „weniger Bewegung“ weiter |
+| `medien` | 1.2.2 | – | Untertitelspur defekt oder leer, eingebettete Player (Videos ohne Spur meldet `axe`) |
+| `gestaltung` | ohne WCAG-Bezug | – | nur Hinweise: Text läuft über oder ist abgeschnitten, Schrift zu klein, Layout springt beim Überfahren |
 | `dokumente` | PDF: 10.1.3.1, 10.2.4.2, 10.3.1.1 (EN 301 549 Kap. 10) | – | PDF ohne Tags, ohne Sprache, ohne angezeigten Titel |
 | Bericht | 3.2.6 (seitenübergreifend) | – | Hilfe/Kontakt nicht überall an derselben Stelle |
 
