@@ -7,17 +7,22 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+    # Playwright und axe einzeln, weil sie Prüfergebnisse verändern können; alles andere in einem PR.
     groups:
       playwright:
         patterns: ['@playwright/*', 'playwright*']
       axe:
         patterns: ['@axe-core/*', 'axe-core']
-    open-pull-requests-limit: 5
+      npm:
+        patterns: ['*']
+    open-pull-requests-limit: 3
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    open-pull-requests-limit: 1
