@@ -132,7 +132,8 @@ Vorlage = Pfadmuster (`/blog/mein-artikel` → `/blog/*`). Grenzen: `A11Y_MAX_PA
 - **Selbsttest:** prüft, dass der Supertest auf `demo/kaputt.html` alle eingebauten Barrieren findet und auf der sauberen Demo keine Fehlalarme meldet ([Erwartungen](tests/selbsttest.erwartet.json)).
 - Browser und npm-Pakete werden zwischengespeichert.
 
-Weitere Workflows: [`lockfile.yml`](.github/workflows/lockfile.yml) hält `package-lock.json` aktuell; [Dependabot](.github/dependabot.yml) schlägt Updates für Playwright, axe und Actions als PR vor – Supertest und Selbsttest laufen dort, bevor etwas in `main` landet.
+Weitere Workflows: [`geheimnisse.yml`](.github/workflows/geheimnisse.yml) sucht mit Gitleaks in der ganzen Historie nach Schlüsseln und nennt bei einem Fund nur Datei, Zeile und Commit; [`lockfile.yml`](.github/workflows/lockfile.yml) hält `package-lock.json` aktuell; [Dependabot](.github/dependabot.yml) schlägt Updates für Playwright, axe und Actions als PR vor – Supertest und Selbsttest laufen dort, bevor etwas in `main` landet.
+Alle Actions sind auf einen festen Commit gesetzt, die Version steht als Kommentar dahinter; Dependabot aktualisiert beides zusammen.
 
 ## Storys, Re-Test und Erklärung
 
@@ -161,3 +162,7 @@ Der Skill `a11y-supertest` führt den kompletten Ablauf (Phasen 1–7) inklusive
 ## Grenzen
 
 Ersetzt weder Tests mit Menschen mit Behinderung noch ein zertifiziertes Audit. Echte Screenreader-Ausgabe muss ein Mensch prüfen. Kontrastmodus und Dunkelmodus werden per Browser-Emulation geprüft; das Verhalten echter Betriebssystem-Einstellungen kann im Detail abweichen.
+
+## Lizenz
+
+[MIT](LICENSE)

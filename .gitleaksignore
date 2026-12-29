@@ -1,0 +1,3 @@
+# Geprüfte Fehlalarme, eine Zeile je Fund: Commit:Datei:Regel:Zeile
+# Name eines Cache-Eintrags (key: a11y-verlauf-keiner), kein Schlüssel
+257bf1bcb1b6df7f8a3cc8293257fcdf7dc7ba76:.github/workflows/barrierefreiheit.yml:generic-api-key:103

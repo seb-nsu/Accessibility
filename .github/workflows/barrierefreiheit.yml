@@ -53,14 +53,14 @@ jobs:
       A11Y_KENNWORT: ${{ secrets.A11Y_KENNWORT }}
       A11Y_VERLAUF: verlauf-speicher/verlauf.json
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
       - name: npm-Cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
@@ -71,7 +71,7 @@ jobs:
 
       - name: Browser-Cache
         id: browser-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
@@ -97,7 +97,7 @@ jobs:
 
       - name: Verlauf früherer Läufe holen
         if: always()
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: verlauf-speicher
           key: a11y-verlauf-keiner
@@ -113,7 +113,7 @@ jobs:
 
       - name: Verlauf sichern
         if: always() && github.event_name != 'pull_request' && hashFiles('verlauf-speicher/verlauf.json') != ''
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: verlauf-speicher
           key: a11y-verlauf-${{ github.ref_name }}-${{ github.run_id }}
@@ -145,14 +145,14 @@ jobs:
 
       - name: Stand von main in den Cache
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('basis-speicher/ergebnis.json') != ''
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: basis-speicher
           key: a11y-main-${{ github.run_id }}
 
       - name: Letzten Stand von main holen
         if: always() && github.event_name == 'pull_request'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: basis-speicher
           key: a11y-main-keiner
@@ -164,7 +164,7 @@ jobs:
 
       - name: PR-Kommentar
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('reports/delta.md') != ''
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');
@@ -180,14 +180,14 @@ jobs:
       - name: SARIF hochladen
         if: always() && hashFiles('reports/a11y.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true # Code Scanning muss im Repository verfügbar sein
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
         with:
           sarif_file: reports/a11y.sarif
           category: barrierefreiheit
 
       - name: Bericht und Playwright-Report hochladen
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: barrierefreiheit-${{ github.run_number }}
           path: |
@@ -204,18 +204,18 @@ jobs:
       A11Y_PAGES: /kaputt.html,/
       A11Y_PRUEFUNGEN: axe,formulare,kontrast,tastatur,hover,eingabe,layout,darstellung,namen,dokumente
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
           restore-keys: npm-${{ runner.os }}-
       - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - id: browser-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}

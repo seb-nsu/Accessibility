@@ -2,6 +2,7 @@
   "name": "a11y-supertest",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
   "description": "Barrierefreiheits-Supertest: WCAG 2.2 AA / EN 301 549 für Quellcode und Live-Websites",
   "type": "module",
   "engines": {
