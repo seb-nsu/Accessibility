@@ -123,7 +123,7 @@ jobs:
         if: always() && hashFiles('reports/stories.json') != ''
         continue-on-error: true
         # v0.2.0 (Commit vom 02.12.2026); auf den Tag umstellen, sobald er im Repository existiert
-        uses: seb-nsu/Backlog-Check@8693807cf23754e31247b3393786847400d3d335
+        uses: seb-nsu/Backlog-Check@c332dd2e1b7683971e4c5f4074cff6d2f05bc601
         with:
           file: reports/stories.json
           config: backlog-check.json
@@ -180,7 +180,7 @@ jobs:
       - name: SARIF hochladen
         if: always() && hashFiles('reports/a11y.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true # Code Scanning muss im Repository verfügbar sein
-        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: reports/a11y.sarif
           category: barrierefreiheit
